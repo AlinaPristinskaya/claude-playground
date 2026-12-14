@@ -24,6 +24,15 @@ export interface CastMember {
   character: { id: number; name: string }
 }
 
+export interface ShowFull extends ShowDetails {
+  language: string | null
+  runtime: number | null
+  averageRuntime: number | null
+  schedule: { time: string; days: string[] }
+  officialSite: string | null
+  _embedded?: { cast: CastMember[] }
+}
+
 export interface SearchResult {
   show: ShowDetails
   /** null when the cast request failed */
@@ -56,4 +65,8 @@ export async function searchShows(query: string, signal?: AbortSignal): Promise<
     const cast = casts[index]
     return { show, cast: cast.status === 'fulfilled' ? cast.value : null }
   })
+}
+
+export function fetchShowFull(id: number, signal?: AbortSignal): Promise<ShowFull> {
+  return fetchJson<ShowFull>(`${API_URL}/shows/${id}?embed=cast`, signal)
 }

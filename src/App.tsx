@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchShows, searchShows, type SearchResult, type Show } from './api/tvmaze'
 import { ShowCard } from './components/ShowCard'
 import { ShowDetailsCard } from './components/ShowDetailsCard'
+import { ShowModal } from './components/ShowModal'
 import { ThemeToggle } from './components/ThemeToggle'
 
 const SEARCH_DEBOUNCE_MS = 400
@@ -32,6 +33,7 @@ function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [query, setQuery] = useState('')
   const [outcome, setOutcome] = useState<SearchOutcome | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
   const trimmedQuery = query.trim()
   const search: SearchState = !trimmedQuery
     ? { status: 'idle' }
@@ -120,7 +122,11 @@ function App() {
       {search.status === 'success' && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           {search.results.map((result) => (
-            <ShowDetailsCard key={result.show.id} result={result} />
+            <ShowDetailsCard
+              key={result.show.id}
+              result={result}
+              onSelect={() => setSelectedId(result.show.id)}
+            />
           ))}
         </div>
       )}
@@ -137,9 +143,13 @@ function App() {
       {search.status === 'idle' && state.status === 'success' && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {state.shows.map((show) => (
-            <ShowCard key={show.id} show={show} />
+            <ShowCard key={show.id} show={show} onSelect={() => setSelectedId(show.id)} />
           ))}
         </div>
+      )}
+
+      {selectedId !== null && (
+        <ShowModal key={selectedId} showId={selectedId} onClose={() => setSelectedId(null)} />
       )}
     </main>
   )

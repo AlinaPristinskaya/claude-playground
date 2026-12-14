@@ -1,28 +1,10 @@
 import type { SearchResult } from '../api/tvmaze'
-import type { ReactNode } from 'react'
+import { Field } from './Field'
+import { formatYears, stripHtml } from './showFormat'
 
 const CAST_LIMIT = 5
 
-function formatYears(premiered: string | null, ended: string | null): string {
-  if (!premiered) return '—'
-  const start = premiered.slice(0, 4)
-  return ended ? `${start}–${ended.slice(0, 4)}` : `${start}–`
-}
-
-function stripHtml(html: string): string {
-  return new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ?? ''
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="inline font-semibold text-gray-700 dark:text-cocoa-300">{label}: </dt>
-      <dd className="inline text-gray-900 dark:text-cocoa-100">{children}</dd>
-    </div>
-  )
-}
-
-export function ShowDetailsCard({ result }: { result: SearchResult }) {
+export function ShowDetailsCard({ result, onSelect }: { result: SearchResult; onSelect: () => void }) {
   const { show, cast } = result
   const channel = show.network?.name ?? show.webChannel?.name
   const summary = show.summary ? stripHtml(show.summary) : ''
@@ -37,7 +19,7 @@ export function ShowDetailsCard({ result }: { result: SearchResult }) {
       .join(', ')
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200 dark:bg-cocoa-800 dark:ring-cocoa-700">
+    <article className="relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200 hover:ring-gray-400 has-focus-visible:ring-2 has-focus-visible:ring-gray-700 dark:bg-cocoa-800 dark:ring-cocoa-700 dark:hover:ring-cocoa-400 dark:has-focus-visible:ring-cocoa-200">
       {show.image ? (
         <img
           src={show.image.medium}
@@ -51,7 +33,15 @@ export function ShowDetailsCard({ result }: { result: SearchResult }) {
         </div>
       )}
       <div className="p-4">
-        <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-cocoa-100">{show.name}</h2>
+        <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-cocoa-100">
+          <button
+            type="button"
+            onClick={onSelect}
+            className="cursor-pointer text-left after:absolute after:inset-0 focus:outline-none"
+          >
+            {show.name}
+          </button>
+        </h2>
         <dl className="space-y-1 text-sm">
           <Field label="Роки">{formatYears(show.premiered, show.ended)}</Field>
           <Field label="Рейтинг">
