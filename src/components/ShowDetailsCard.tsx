@@ -16,8 +16,8 @@ function stripHtml(html: string): string {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="inline font-semibold text-gray-700">{label}: </dt>
-      <dd className="inline text-gray-900">{children}</dd>
+      <dt className="inline font-semibold text-gray-700 dark:text-cocoa-300">{label}: </dt>
+      <dd className="inline text-gray-900 dark:text-cocoa-100">{children}</dd>
     </div>
   )
 }
@@ -37,7 +37,7 @@ export function ShowDetailsCard({ result }: { result: SearchResult }) {
       .join(', ')
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+    <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200 dark:bg-cocoa-800 dark:ring-cocoa-700">
       {show.image ? (
         <img
           src={show.image.medium}
@@ -46,12 +46,12 @@ export function ShowDetailsCard({ result }: { result: SearchResult }) {
           className="aspect-[2/3] w-full object-cover"
         />
       ) : (
-        <div className="flex aspect-[2/3] w-full items-center justify-center bg-gray-100 text-sm text-gray-500">
+        <div className="flex aspect-[2/3] w-full items-center justify-center bg-gray-100 text-sm text-gray-500 dark:bg-cocoa-700 dark:text-cocoa-400">
           Немає зображення
         </div>
       )}
       <div className="p-4">
-        <h2 className="mb-2 text-lg font-bold text-gray-900">{show.name}</h2>
+        <h2 className="mb-2 text-lg font-bold text-gray-900 dark:text-cocoa-100">{show.name}</h2>
         <dl className="space-y-1 text-sm">
           <Field label="Роки">{formatYears(show.premiered, show.ended)}</Field>
           <Field label="Рейтинг">
@@ -62,7 +62,7 @@ export function ShowDetailsCard({ result }: { result: SearchResult }) {
           <Field label="Канал">{channel ?? '—'}</Field>
           <Field label="Актори">{castText}</Field>
         </dl>
-        <p className="mt-2 text-sm text-gray-700">{summary || 'Немає опису'}</p>
+        <p className="mt-2 text-sm text-gray-700 dark:text-cocoa-300">{summary || 'Немає опису'}</p>
       </div>
     </article>
   )

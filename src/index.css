@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Warm beige-brown palette for the dark theme */
+@theme {
+  --color-cocoa-100: oklch(94% 0.02 75);
+  --color-cocoa-200: oklch(89% 0.03 75);
+  --color-cocoa-300: oklch(80% 0.035 70);
+  --color-cocoa-400: oklch(68% 0.04 65);
+  --color-cocoa-600: oklch(45% 0.04 55);
+  --color-cocoa-700: oklch(37% 0.035 50);
+  --color-cocoa-800: oklch(29% 0.03 50);
+  --color-cocoa-900: oklch(22% 0.025 50);
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 dark:bg-cocoa-900;
+  }
+}
