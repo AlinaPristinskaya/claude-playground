@@ -1,14 +1,42 @@
 import { useEffect, useState } from 'react'
-import { fetchShows, type Show } from './api/tvmaze'
+import { fetchShows, searchShows, type SearchResult, type Show } from './api/tvmaze'
 import { ShowCard } from './components/ShowCard'
+import { ShowDetailsCard } from './components/ShowDetailsCard'
+
+const SEARCH_DEBOUNCE_MS = 400
 
 type State =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'success'; shows: Show[] }
 
+type SearchOutcome = { query: string } & (
+  | { status: 'error'; message: string }
+  | { status: 'empty' }
+  | { status: 'success'; results: SearchResult[] }
+)
+
+type SearchState = { status: 'idle' } | { status: 'loading' } | SearchOutcome
+
+function Loading() {
+  return (
+    <div role="status" className="flex items-center gap-3 text-gray-600">
+      <span className="size-6 animate-spin rounded-full border-4 border-gray-300 border-t-gray-700" />
+      Завантаження…
+    </div>
+  )
+}
+
 function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [query, setQuery] = useState('')
+  const [outcome, setOutcome] = useState<SearchOutcome | null>(null)
+  const trimmedQuery = query.trim()
+  const search: SearchState = !trimmedQuery
+    ? { status: 'idle' }
+    : outcome?.query === trimmedQuery
+      ? outcome
+      : { status: 'loading' }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -22,25 +50,87 @@ function App() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    if (!trimmedQuery) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      searchShows(trimmedQuery, controller.signal)
+        .then((results) =>
+          setOutcome(
+            results.length > 0
+              ? { query: trimmedQuery, status: 'success', results }
+              : { query: trimmedQuery, status: 'empty' },
+          ),
+        )
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return
+          const message = error instanceof Error ? error.message : String(error)
+          setOutcome({ query: trimmedQuery, status: 'error', message })
+        })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [trimmedQuery])
+
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 py-8">
       <h1 className="mb-6 text-3xl font-bold text-gray-900">Каталог серіалів</h1>
 
-      {state.status === 'loading' && (
-        <div role="status" className="flex items-center gap-3 text-gray-600">
-          <span className="size-6 animate-spin rounded-full border-4 border-gray-300 border-t-gray-700" />
-          Завантаження…
+      <form role="search" className="mb-6 flex gap-2" onSubmit={(event) => event.preventDefault()}>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label="Пошук серіалу за назвою"
+          placeholder="Назва серіалу…"
+          className="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-gray-500 focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100"
+          >
+            Очистити
+          </button>
+        )}
+      </form>
+
+      {search.status === 'loading' && <Loading />}
+
+      {search.status === 'error' && (
+        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
+          <p className="font-semibold">Не вдалося виконати пошук</p>
+          <p className="text-sm">{search.message}</p>
         </div>
       )}
 
-      {state.status === 'error' && (
+      {search.status === 'empty' && (
+        <p role="status" className="text-gray-700">
+          Немає серіалу з такою назвою
+        </p>
+      )}
+
+      {search.status === 'success' && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {search.results.map((result) => (
+            <ShowDetailsCard key={result.show.id} result={result} />
+          ))}
+        </div>
+      )}
+
+      {search.status === 'idle' && state.status === 'loading' && <Loading />}
+
+      {search.status === 'idle' && state.status === 'error' && (
         <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
           <p className="font-semibold">Не вдалося завантажити серіали</p>
           <p className="text-sm">{state.message}</p>
         </div>
       )}
 
-      {state.status === 'success' && (
+      {search.status === 'idle' && state.status === 'success' && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {state.shows.map((show) => (
             <ShowCard key={show.id} show={show} />
