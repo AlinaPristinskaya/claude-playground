@@ -6,12 +6,12 @@ export interface Show {
   id: number
   name: string
   image: { medium: string; original: string } | null
-}
-
-export interface ShowDetails extends Show {
   premiered: string | null
   ended: string | null
   genres: string[]
+}
+
+export interface ShowDetails extends Show {
   rating: { average: number | null }
   status: string
   network: { name: string } | null

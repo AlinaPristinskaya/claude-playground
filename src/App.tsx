@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { fetchShows, searchShows, type SearchResult, type Show } from './api/tvmaze'
-import { ShowCard } from './components/ShowCard'
+import { ShowCard, ShowCardSkeleton } from './components/ShowCard'
 import { ShowDetailsCard } from './components/ShowDetailsCard'
 import { ShowModal } from './components/ShowModal'
+import { Spinner } from './components/Spinner'
 import { ThemeToggle } from './components/ThemeToggle'
 
 const SEARCH_DEBOUNCE_MS = 400
+const SKELETON_COUNT = 8
+const CATALOG_GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4'
 
 type State =
   | { status: 'loading' }
@@ -23,7 +26,7 @@ type SearchState = { status: 'idle' } | { status: 'loading' } | SearchOutcome
 function Loading() {
   return (
     <div role="status" className="flex items-center gap-3 text-gray-600 dark:text-cocoa-300">
-      <span className="size-6 animate-spin rounded-full border-4 border-gray-300 border-t-gray-700 dark:border-cocoa-600 dark:border-t-cocoa-200" />
+      <Spinner />
       Завантаження…
     </div>
   )
@@ -131,7 +134,16 @@ function App() {
         </div>
       )}
 
-      {search.status === 'idle' && state.status === 'loading' && <Loading />}
+      {search.status === 'idle' && state.status === 'loading' && (
+        <>
+          <Loading />
+          <div className={`mt-4 ${CATALOG_GRID}`} aria-hidden="true">
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <ShowCardSkeleton key={index} />
+            ))}
+          </div>
+        </>
+      )}
 
       {search.status === 'idle' && state.status === 'error' && (
         <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
@@ -141,7 +153,7 @@ function App() {
       )}
 
       {search.status === 'idle' && state.status === 'success' && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        <div className={CATALOG_GRID}>
           {state.shows.map((show) => (
             <ShowCard key={show.id} show={show} onSelect={() => setSelectedId(show.id)} />
           ))}

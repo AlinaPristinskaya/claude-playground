@@ -16,9 +16,46 @@
         // localStorage may be unavailable; keep the default light theme
       }
     </script>
+    <!-- Styles for the static placeholder below: it shows before the JS and CSS bundles load -->
+    <style>
+      body { margin: 0; background: oklch(98.5% 0.002 248); }
+      .dark body { background: oklch(22% 0.025 50); }
+      .boot { max-width: 80rem; margin: 0 auto; padding: 2rem 1rem; font-family: system-ui, sans-serif; color: oklch(21% 0.034 265); }
+      .dark .boot { color: oklch(94% 0.02 75); }
+      .boot h1 { margin: 0 0 1.5rem; font-size: 1.875rem; }
+      .boot-status { display: flex; align-items: center; gap: 0.75rem; }
+      .boot-spinner { width: 1.5rem; height: 1.5rem; box-sizing: border-box; border: 4px solid oklch(87.2% 0.01 258); border-top-color: oklch(37.3% 0.034 260); border-radius: 50%; animation: boot-spin 1s linear infinite; }
+      .dark .boot-spinner { border-color: oklch(45% 0.04 55); border-top-color: oklch(89% 0.03 75); }
+      .boot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1rem; }
+      @media (min-width: 40rem) { .boot-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 48rem) { .boot-grid { grid-template-columns: repeat(4, 1fr); } }
+      .boot-card { border-radius: 0.5rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px oklch(92.8% 0.006 265); }
+      .dark .boot-card { background: oklch(29% 0.03 50); box-shadow: 0 0 0 1px oklch(37% 0.035 50); }
+      .boot-image { aspect-ratio: 2 / 3; display: flex; align-items: center; justify-content: center; background: oklch(96.7% 0.003 265); }
+      .dark .boot-image { background: oklch(37% 0.035 50); }
+      .boot-line { height: 0.75rem; margin: 0.75rem; border-radius: 0.25rem; background: oklch(92.8% 0.006 265); }
+      .dark .boot-line { background: oklch(37% 0.035 50); }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces this placeholder when it mounts -->
+    <div id="root">
+      <div class="boot">
+        <h1>Каталог серіалів</h1>
+        <div class="boot-status" role="status"><span class="boot-spinner"></span>Завантаження…</div>
+        <div class="boot-grid" aria-hidden="true">
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+          <div class="boot-card"><div class="boot-image"><span class="boot-spinner"></span></div><div class="boot-line"></div></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
